@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Turn a `git archive` snapshot of the Nazm repo (docs/ + README.md) into an mdBook src/ tree.
+"""Turn a `git archive` snapshot of the Nazm repo (docs/user/ + README.md) into an mdBook src/ tree.
 
-- docs/X.md          -> src/X.md
-- README.md          -> src/README.md (the book's introduction)
-- docs/grammar.ebnf  -> src/grammar.md (wrapped in a code fence)
-- Only the pages named in SUMMARY.md are published (an allowlist): the site is user
-  documentation; design notes, audits and governance stay in the repository.
-- Links to a published page are kept (made relative to the new location); links to anything else
-  in the repository point at it on GitHub, at the ref the site was built from.
+- docs/user/X.md          -> src/X.md      (every page; docs/user/ is the published set, built whole)
+- docs/user/SUMMARY.md    -> src/SUMMARY.md (the table of contents, copied as written)
+- README.md               -> src/README.md (the book's introduction)
+- docs/user/grammar.ebnf  -> src/grammar.md (wrapped in a code fence)
+- Links to another published page are kept (made relative to the new location); links to anything
+  else in the repository (docs/internal/, source, examples) point at it on GitHub, at the ref the
+  site was built from.
 - ```nazm fences are highlighted as Rust (highlight.js has no Nazm grammar).
+
+usage: prep.py SNAPSHOT_DIR SRC_DIR GIT_REF
 """
 import os
 import posixpath
@@ -16,11 +18,20 @@ import re
 import shutil
 import sys
 
-snap, src, summary, ref = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+snap, src, ref = sys.argv[1], sys.argv[2], sys.argv[3]
 GITHUB = "https://github.com/Nazm-Lang/nazm/blob/" + ref + "/"
-with open(summary, encoding="utf-8") as f:
-    PUBLISHED = set(re.findall(r"\]\(([^)\s]+\.md)\)", f.read()))
-docs = os.path.join(snap, "docs")
+USER = "docs/user"
+user_dir = os.path.join(snap, USER)
+
+# Everything under docs/user/ is published; nothing is listed here.
+PUBLISHED = set()
+for root, _, files in os.walk(user_dir):
+    for name in files:
+        rel = os.path.relpath(os.path.join(root, name), user_dir)
+        if name.endswith(".md") and rel != "SUMMARY.md":
+            PUBLISHED.add(rel)
+PUBLISHED.add("grammar.md")
+PUBLISHED.add("README.md")
 
 LINK = re.compile(r"(!?)\[([^\]\n]*)\]\(([^)\s]+)\)")
 
@@ -30,18 +41,19 @@ def rewrite_link(m, origin_dir):
     if bang or re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("#"):
         return m.group(0)
     path, _, frag = target.partition("#")
-    # origin_dir is the file's directory relative to the repo root, e.g. "docs/releases" or "".
+    # origin_dir is the file's directory relative to the repo root, e.g. "docs/user/releases" or "".
     resolved = posixpath.normpath(posixpath.join(origin_dir, path))
     if not os.path.isfile(os.path.join(snap, resolved)) and path.startswith("docs/"):
-        # Some pages write repo-root paths ("docs/roadmap.md") from inside docs/.
+        # Some pages write repo-root paths ("docs/user/roadmap.md") from inside docs/user/.
         resolved = posixpath.normpath(path)
-    inner = resolved[len("docs/"):] if resolved.startswith("docs/") else None
+    inner = resolved[len(USER) + 1:] if resolved.startswith(USER + "/") else None
     if inner == "grammar.ebnf":
         inner = "grammar.md"
     if resolved == "README.md":
         inner = "README.md"
-    if inner in PUBLISHED and os.path.exists(os.path.join(snap, resolved)):
-        here = origin_dir[len("docs/"):] if origin_dir.startswith("docs/") else ""
+    exists = os.path.exists(os.path.join(snap, resolved))
+    if inner in PUBLISHED and exists:
+        here = origin_dir[len(USER) + 1:] if origin_dir.startswith(USER + "/") else ""
         rel = posixpath.relpath(inner, here or ".")
         return f"[{text}]({rel}{'#' + frag if frag else ''})"
     # Not on the site: link the file in the public repository.
@@ -81,17 +93,17 @@ def convert(src_path, dst_path, origin_dir):
 
 
 shutil.rmtree(src, ignore_errors=True)
-for root, _, files in os.walk(docs):
-    for name in files:
-        full = os.path.join(root, name)
-        rel = os.path.relpath(full, docs)
-        if name.endswith(".md") and rel in PUBLISHED:
-            convert(full, os.path.join(src, rel), posixpath.join("docs", os.path.dirname(rel)).rstrip("/"))
+for rel in sorted(PUBLISHED):
+    if rel in ("grammar.md", "README.md"):
+        continue
+    convert(os.path.join(user_dir, rel), os.path.join(src, rel),
+            posixpath.join(USER, posixpath.dirname(rel)).rstrip("/"))
 
 convert(os.path.join(snap, "README.md"), os.path.join(src, "README.md"), "")
+shutil.copy(os.path.join(user_dir, "SUMMARY.md"), os.path.join(src, "SUMMARY.md"))
 
-with open(os.path.join(docs, "grammar.ebnf"), encoding="utf-8") as f:
+with open(os.path.join(user_dir, "grammar.ebnf"), encoding="utf-8") as f:
     grammar = f.read()
 with open(os.path.join(src, "grammar.md"), "w", encoding="utf-8") as f:
-    f.write("# Grammar\n\nThe Nazm grammar in EBNF, as committed in `docs/grammar.ebnf`.\n\n```ebnf\n")
+    f.write("# Grammar\n\nThe Nazm grammar in EBNF, as committed in `docs/user/grammar.ebnf`.\n\n```ebnf\n")
     f.write(grammar.rstrip("\n") + "\n```\n")

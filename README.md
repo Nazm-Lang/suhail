@@ -7,12 +7,12 @@
 The site is an [mdBook](https://rust-lang.github.io/mdBook/) (0.5.4) built from the documentation
 **committed** in the [compiler repository](https://github.com/Nazm-Lang/nazm): `deploy.sh` reads it
 through `git archive` at a ref, so a working tree's uncommitted edits never reach the site.
+Everything under `docs/user/` is published, whole, with its own `SUMMARY.md` and `book.toml`;
+`docs/internal/` is GitHub-only and never built.
 
 | File | |
 | --- | --- |
-| `SUMMARY.md` | the book's table of contents, and the allowlist: only the pages it names are published |
-| `prep.py` | turns the repository's `docs/` and `README.md` into the book's source |
-| `book.toml` | mdBook settings |
+| `prep.py` | turns `docs/user/` and the repository's `README.md` into the book's source; links to anything not published point at GitHub |
 | `deploy.sh` | build at a ref, then rsync to the web root |
 
 ```sh

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build nazm.dev from the *committed* docs at a git ref (default HEAD) and deploy it.
+# Build nazm.dev from the *committed* docs/user/ at a git ref (default HEAD) and deploy it.
 # Reads the repo only through `git archive`: never touches its working tree or index.
 #   ./deploy.sh            build HEAD and deploy
 #   ./deploy.sh <ref>      build another commit/tag
@@ -16,13 +16,14 @@ cd "$(dirname "$0")"
 
 SHA=$(git -C "$REPO" rev-parse --short "$REF^{commit}")
 rm -rf build && mkdir -p build/snapshot
-git -C "$REPO" archive "$REF" docs README.md | tar -x -C build/snapshot
-# Only the pages SUMMARY.md names are published; links to anything else go to GitHub at $SHA.
-python3 prep.py build/snapshot build/src SUMMARY.md "$(git -C "$REPO" rev-parse "$REF^{commit}")"
-cp SUMMARY.md build/src/SUMMARY.md
+git -C "$REPO" archive "$REF" docs/user README.md | tar -x -C build/snapshot
+# docs/user/ is built whole (its SUMMARY.md and book.toml included); links to anything outside it
+# go to GitHub at the commit.
+python3 prep.py build/snapshot build/src "$(git -C "$REPO" rev-parse "$REF^{commit}")"
+cp build/snapshot/docs/user/book.toml build/book.toml
 printf '\n---\n\n*Built from commit `%s`.*\n' "$SHA" >> build/src/README.md
 
-bin/mdbook build
+bin/mdbook build build
 echo "built $SHA -> build/book"
 
 if [[ -z "${NO_DEPLOY:-}" ]]; then
