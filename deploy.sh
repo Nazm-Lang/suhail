@@ -28,6 +28,8 @@ echo "built $SHA -> build/book"
 
 if [[ -z "${NO_DEPLOY:-}" ]]; then
   [[ -n "$HOST" ]] || { echo "set HOST (the ssh host) in deploy.env" >&2; exit 2; }
-  rsync -az --delete build/book/ "$HOST:$WEBROOT/"
+  # win2-setup.ps1 (Windows test-PC onboarding, `irm https://nazm.dev/win2-setup.ps1 | iex`) is uploaded
+  # by hand and is not part of the book: protect it from --delete (the 0.12.0 redeploy removed it).
+  rsync -az --delete --filter='P /win2-setup.ps1' build/book/ "$HOST:$WEBROOT/"
   echo "deployed $SHA -> https://nazm.dev"
 fi
