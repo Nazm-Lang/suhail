@@ -2,3 +2,4 @@ build/
 bin/
 deploy.env
 .gstack/
+.nazm/
