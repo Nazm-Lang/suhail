@@ -45,3 +45,4 @@ pre[data-label]::before { content:attr(data-label); display:block; font:600 14px
 /* mdBook's dark themes have links too faint to read (WCAG 1.4.3), and links told apart by colour alone */
 html.navy, html.coal, html.ayu { --links:#7cc0ea; --sidebar-active:#7cc0ea; }
 .content p a, .content li a, .content td a { text-decoration:underline; }
+html.navy .hljs-variable, html.navy .hljs-attr, html.coal .hljs-variable, html.coal .hljs-attr { color:#dd7b7b; }
