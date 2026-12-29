@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nazm playground</title>
+<meta name="description" content="Write and run Nazm in your browser. Nothing to install, and your code is not sent anywhere.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/nazm.css">
+</head>
+<body class="playpage">
+{{NAV}}
+<main id="main">
+<h1>Playground</h1>
+<p>Write Nazm and run it. New here? <a href="/learn/index.html">Start with lesson 1</a>.</p>
+<label class="pick">Example <select id="pick">{{OPTIONS}}</select></label>
+<div id="pad"></div>
+<noscript><p>The playground needs JavaScript.</p></noscript>
+<p class="small">Everything runs in your browser with Nazm {{VERSION}}'s own checker and interpreter, and your code is not sent anywhere. An installed Nazm compiles your program, so it is much faster, and it can also read files, use the network and run tasks on several cores.</p>
+</main>
+{{FOOTER}}
+<script src="/nazm.js"></script>
+<script>
+const EXAMPLES = {{EXAMPLES}};
+const at = () => { const h = new URLSearchParams(location.hash.slice(1)); return h.has('code') ? [h.get('code'), h.get('stdin') || ''] : null; };
+const [code, stdin] = at() || [EXAMPLES[0].code, ''];
+const box = Nazm.mount(document.getElementById('pad'), code, {full: true, stdin});
+document.getElementById('pick').onchange = e => { history.replaceState(null, '', '/play/'); box.set(EXAMPLES[e.target.value].code); };
+addEventListener('hashchange', () => { const h = at(); if (h) box.set(...h); });
+</script>
+</body>
+</html>

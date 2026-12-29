@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nazm: a simple language that compiles to native code</title>
+<meta name="description" content="Nazm is a programming language that is simple to read, checks your program before it runs, and compiles to fast native code. Learn it in your browser.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/nazm.css">
+</head>
+<body class="home">
+{{NAV}}
+<main id="main">
+<section class="hero">
+  <div>
+    <h1>Simple to write. Checked before it runs. Compiled to native code.</h1>
+    <p class="lead">Nazm is a programming language that finds mistakes early and explains them in plain words. The name means order.</p>
+    <div class="acts"><a class="btn main" href="/learn/index.html">Start learning</a><a class="btn" href="/install.html">Install {{VERSION}}</a></div>
+    <p class="small">For macOS, Windows and Linux. Free and open source. {{VERSION}} is a preview, and the language can still change before 1.0.</p>
+  </div>
+  <div>
+    <label class="pick">Try it here <select id="pick">{{OPTIONS}}</select></label>
+    <div id="try"><pre class="cmd">{{FIRST}}</pre></div>
+    <p class="small">This runs in your browser. Your code is not sent anywhere.</p>
+  </div>
+</section>
+<div class="soft"><section>
+  <h2>Where do you want to start?</h2>
+  <div class="three paths">
+    <div><h3>I am new to programming</h3><p>Ten short lessons with exercises. You can run and change every program on the page.</p><a href="/learn/index.html">Lesson 1: Hello, Nazm</a></div>
+    <div><h3>I know another language</h3><p>What carries over from Python, Go and Rust, what is different, and one page of everyday syntax.</p><a href="/from-other-languages.html">Coming from Python, Go or Rust</a></div>
+    <div><h3>I want to look something up</h3><p>The quick reference for daily use, the guide for depth, and the specification for exact rules.</p><a href="/quick-reference.html">Quick reference</a></div>
+  </div>
+</section></div>
+<section>
+  <h2>What Nazm does for you</h2>
+  <p>Press Run on each one and read what Nazm says.</p>
+  <div class="row"><div><h3>It notices what you forgot</h3><p>This <code>match</code> does not say what to do when a payment is refunded. Nazm will not start the program until it does.</p></div><div class="live"><pre class="cmd">enum Payment {
+    Paid,
+    Failed,
+    Refunded,
+}
+
+fn message(p: Payment) -> Str {
+    match p {
+        Paid => "Thank you"
+        Failed => "Please try again"
+    }
+}
+
+fn main() {
+    println(message(Refunded))
+}</pre></div></div>
+  <div class="row"><div><h3>It shows what a program may touch</h3><p>A program cannot read files, use the network or start tasks unless its first line says so. This one tries to read a file without asking.</p></div><div class="live"><pre class="cmd">fn main() {
+    println(read_file("passwords.txt"))
+}</pre></div></div>
+  <div class="row"><div><h3>It never carries on with a wrong number</h3><p>When a sum does not fit, many languages quietly give a wrong answer. Nazm stops and points at the line.</p></div><div class="live"><pre class="cmd">fn main() {
+    let mut n = 1
+    for i in 0..70 {
+        n = n * 2
+    }
+    println(n)
+}</pre></div></div>
+</section>
+<div class="soft"><section>
+  <h2>How fast is it?</h2>
+  <p>Measured against 17 other languages on one Apple M1 Pro. We publish where Nazm is behind too.</p>
+  <div class="wide"><table>
+    <tr><th>Program</th><th>Nazm</th><th>Place</th></tr>
+    <tr><td>Starting up</td><td>1.93 ms</td><td>4th of 18, within 0.07 ms of C</td></tr>
+    <tr><td>Planet simulation (n-body)</td><td>228.5 ms</td><td>3rd of 16</td></tr>
+    <tr><td>Finding primes on 8 cores</td><td>23.9 ms</td><td>3rd of 7</td></tr>
+    <tr><td>Building many small trees</td><td>1,971.7 ms</td><td>13th of 16: the largest gap</td></tr>
+  </table></div>
+  <a href="/performance.html">All results, and how to repeat them</a>
+</section></div>
+<section id="install">
+  <h2>Install</h2>
+  <p>On a Mac:</p>
+  <pre class="cmd">brew install nazm-lang/tap/nazm</pre>
+  <p><a href="/install.html">Windows, Linux and other ways to install</a></p>
+</section>
+</main>
+{{FOOTER}}
+<script src="/nazm.js"></script>
+<script>
+const EXAMPLES = {{EXAMPLES}};
+const pick = document.getElementById('pick');
+const box = Nazm.mount(document.getElementById('try'), EXAMPLES[0].code, {output: EXAMPLES[0].output});
+pick.onchange = () => box.set(EXAMPLES[pick.value].code);
+for (const e of document.querySelectorAll('.live')) Nazm.mount(e, e.textContent);
+</script>
+</body>
+</html>

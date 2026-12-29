@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="Nazm, a programming language.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/nazm.css">
+<noscript><style>.side { display:block !important; } .nz-more, .find { display:none !important; }</style></noscript>
+</head>
+<body>
+{{NAV}}
+<div class="book">
+<button class="nz-more" type="button" aria-expanded="false" aria-controls="side">Contents and search</button>
+<nav class="side" id="side" aria-label="Contents">
+<label class="find">Search <input type="search" id="find" autocomplete="off" placeholder="A word or an error code"></label>
+<div class="list" id="list">
+<div class="found" id="found" role="status"></div>
+<div id="contents">
+{{CONTENTS}}
+</div>
+</div>
+</nav>
+<div class="doc">
+<main id="main">
+{{MAIN}}
+</main>
+<nav class="turn" aria-label="Previous and next">{{TURN}}</nav>
+</div>
+</div>
+{{FOOTER}}
+<script src="/nazm.js"></script>
+</body>
+</html>
