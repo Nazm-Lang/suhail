@@ -40,3 +40,8 @@ pre[data-label]::before { content:attr(data-label); display:block; font:600 14px
 .content details { margin:16px 0; } .content summary { cursor:pointer; font-weight:600; padding:6px 0; }
 .content table { margin-left:0; }
 @media (max-width:600px) { .nz-nav { gap:2px 16px; padding:10px 15px; } .nz-nav .nz-brand { flex-basis:100%; } }
+/* 24px at least for a finger (WCAG 2.5.8) */
+.sidebar .chapter a, .sidebar .chapter-link-wrapper a { min-height:24px; min-width:24px; box-sizing:border-box; }
+/* mdBook's dark themes have links too faint to read (WCAG 1.4.3), and links told apart by colour alone */
+html.navy, html.coal, html.ayu { --links:#7cc0ea; --sidebar-active:#7cc0ea; }
+.content p a, .content li a, .content td a { text-decoration:underline; }

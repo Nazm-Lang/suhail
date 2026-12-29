@@ -126,6 +126,18 @@
     for (const code of document.querySelectorAll('pre > code.input')) code.parentElement.dataset.label = 'Its input';
   };
 
+  // What scrolls must be reachable from the keyboard, and the book's contents button is a <label>.
+  const keyboard = () => {
+    for (const e of document.querySelectorAll('pre, pre > code, .table-wrapper, .nz-out')) {
+      if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) e.tabIndex = 0;
+    }
+  };
+  const contents = document.getElementById('mdbook-sidebar-toggle');
+  if (contents) contents.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); contents.click(); }
+  });
+  addEventListener('load', keyboard); addEventListener('resize', keyboard);
+
   window.Nazm = { mount, colour };
   pages();
 })();

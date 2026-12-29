@@ -31,6 +31,8 @@ bin/mdbook build build
 WANT="$(git -C "$REPO" rev-parse "$REF^{commit}") $(cat play/{browser.patch,main.rs,Cargo.toml} | shasum -a 256 | cut -c1-16)"
 [[ -f bin/nazm-play.wasm && "$(cat bin/nazm-play.from 2>/dev/null)" == "$WANT" ]] || play/build.sh "$REF"
 python3 site.py after build/snapshot
+# Every inline script must be one the server's security policy allows, or browsers refuse it.
+python3 server/hashes.py build/book
 # Nothing is deployed unless every program on the site's own pages runs and prints what the page says.
 python3 check.py
 echo "built $SHA -> build/book"
