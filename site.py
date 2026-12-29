@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Join the site's own pages (site/) with the book of the compiler's documentation.
 
-  site.py before SNAPSHOT    after prep.py, before mdbook: pages, contents, theme, settings
-  site.py after  SNAPSHOT    after mdbook: home page, playground, scripts, sitemap, descriptions
+  site.py before SNAPSHOT    after prep.py, before mdbook: the site's pages and the contents
+  site.py after  SNAPSHOT    after mdbook: every page in the site's design (page.html), home page, playground, search, sitemap
 """
 import base64
 import hashlib
@@ -54,18 +54,14 @@ def before():
     s = swap(s, "# Learn\n\n", "# Learn\n\n- [Install](install.md)\n- [Learn step by step](learn/index.md)\n" + "\n".join(lessons)
              + "\n- [Coming from Python, Go or Rust](from-other-languages.md)\n")
     contents.write_text(s)
-    settings = BUILD / "book.toml"
-    settings.write_text(swap(settings.read_text(), "[output.html]\n",
-                             '[output.html]\ntheme = "theme"\nadditional-css = ["nazm.css"]\nadditional-js = ["nazm.js"]\n'))
-    shutil.copytree(SITE / "theme", BUILD / "theme", dirs_exist_ok=True)
-    for name in ("nazm.css", "nazm.js"):
-        shutil.copy(SITE / "static" / name, BUILD / name)
+    about = SRC / "about.md"
+    about.write_text("".join(l for l in about.read_text().splitlines(True) if not re.match(r"> [\u0600-\u06ff]", l)))
 
 
 def describe(page):
     """The first real sentence or two of a page, for search engines and link previews."""
-    main = re.search(r"<main>(.*?)</main>", page, re.S)
-    for p in re.findall(r"<p>(.*?)</p>", main[1] if main else "", re.S):
+    main = re.search(r"<main[^>]*>(.*?)</main>", page, re.S)
+    for p in re.findall(r"<p(?: class=\"lead\")?>(.*?)</p>", main[1] if main else "", re.S):
         text = " ".join(html.unescape(re.sub(r"<[^>]+>", "", p)).split())
         if len(text) > 50:
             return text if len(text) <= 160 else text[:157].rsplit(" ", 1)[0] + "…"
@@ -107,27 +103,112 @@ def facts(rel, url, title, about):
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
 
 
+def contents():
+    """SUMMARY.md as (part, [(depth, title, address)])."""
+    parts = [("", [])]
+    for line in (SRC / "SUMMARY.md").read_text().splitlines():
+        if line.startswith("# ") and line != "# Summary":
+            parts.append((line[2:], []))
+        m = re.match(r"( *)(?:- )?\[(.+?)\]\((.+?)\.md\)", line)
+        if m:
+            parts[-1][1].append((len(m[1]) // 2, m[2], f"/{m[3]}.html"))
+    return parts
+
+
+def side(parts, here, main):
+    """The contents list, with this page marked and its sections under it."""
+    out = []
+    for part, items in parts:
+        out.append((f"<h2>{html.escape(part)}</h2>" if part else "") + "<ul>")
+        inner = 0
+        for depth, title, address in items:
+            if depth > inner:
+                out.append("<li><ol>")
+            if depth < inner:
+                out.append("</ol></li>")
+            inner = depth
+            n = re.search(r"/learn/(\d\d)-", address)
+            label = html.escape(f"{int(n[1])}. {title}" if n else title)
+            sections = ""
+            if address == here:
+                found = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', main, re.S)
+                sections = '<ul class="here">' + "".join(f'<li><a href="#{a}">{re.sub(r"<[^>]+>", "", t).strip()}</a></li>' for a, t in found) + "</ul>" if found else ""
+            out.append(f'<li><a href="{address}"' + (' aria-current="page"' if address == here else "") + f">{label}</a>{sections}</li>")
+        out.append(("</ol></li>" if inner else "") + "</ul>")
+    return "\n".join(out)
+
+
+def page_of(text, rel, parts, shared):
+    """A page mdBook made, in the site's own design: only its title and its text are kept."""
+    here = "/" + rel
+    main = re.search(r"<main>(.*?)</main>", text, re.S)[1].strip()
+    # The documents name each other by their file in the repository: a link to the page, where there is one.
+    known = {a: t for _, items in parts for _, t, a in items}
+    main = re.sub(r"<a\b.*?</a>|<code>docs/user/([\w./-]+)\.md</code>", lambda m: f'<a href="/{m[1]}.html">{html.escape(known[f"/{m[1]}.html"])}</a>'
+                  if m[1] and f"/{m[1]}.html" in known else m[0], main, flags=re.S)
+    first = re.match(r'(<h1.*?</h1>\s*)<p>(.*?)</p>', main, re.S)
+    if first and len(re.sub(r"<[^>]+>", "", first[2])) < 280:
+        main = f'{first[1]}<p class="lead">{main[first.start(2):]}'
+    title = re.search(r"<title>(.*?)</title>", text, re.S)[1].strip()
+    order = [(t, a) for _, items in parts for _, t, a in items]
+    at = [a for _, a in order].index(here)
+    turn = (f'<a class="btn" href="{order[at - 1][1]}">Back: {html.escape(order[at - 1][0])}</a>' if at else "") + (
+        f'<a class="btn main" href="{order[at + 1][1]}">Next: {html.escape(order[at + 1][0])}</a>' if at + 1 < len(order) else "")
+    out = (SITE / "page.html").read_text()
+    for k, v in {"TITLE": title, "CONTENTS": side(parts, here, main), "TURN": turn, **shared, "MAIN": main}.items():
+        out = out.replace("{{" + k + "}}", v, 1)
+    return out
+
+
+def entries(rel, main, title):
+    """What the search looks through: each section's heading and text."""
+    plain = lambda t: " ".join(html.unescape(re.sub(r"<[^>]+>", " ", t)).split())
+    cuts = [(m.start(), m[1], plain(m[2])) for m in re.finditer(r'<h[1-4] id="([^"]+)">(.*?)</h[1-4]>', main, re.S)]
+    for n, (at, anchor, heading) in enumerate(cuts):
+        end = cuts[n + 1][0] if n + 1 < len(cuts) else len(main)
+        yield [f"/{rel}#{anchor}", title, heading, plain(main[at:end])[len(heading):].strip()]
+
+
 def after():
-    nav = (SITE / "theme/header.hbs").read_text()
+    footer = fill((SITE / "footer.html").read_text())
+    nav = (SITE / "nav.html").read_text()
+
+    def marked(address):
+        return nav.replace(f'<a href="{address}"', f'<a href="{address}" aria-current="true"')
+
     options = "".join(f'<option value="{i}">{label}</option>' for i, (_, label) in enumerate(EXAMPLES))
     programs = [{"code": (SITE / f"examples/{n}.nz").read_text().rstrip("\n"), "output": (SITE / f"examples/{n}.expected").read_text()}
                 for n, _ in EXAMPLES]
-    extra = {"NAV": nav, "OPTIONS": options, "FIRST": html.escape(programs[0]["code"]),
+    extra = {"FOOTER": footer, "OPTIONS": options, "FIRST": html.escape(programs[0]["code"]),
              "EXAMPLES": json.dumps(programs).replace("</", "<\\/")}
+    icon = next(BOOK.glob("favicon-*.svg")).read_bytes()
+    pages = {p.relative_to(BOOK).as_posix(): p.read_text() for p in BOOK.rglob("*.html") if p.name != "toc.html"}
+    shutil.rmtree(BOOK)
+    (BOOK / "play").mkdir(parents=True)
+    (BOOK / "favicon.svg").write_bytes(icon)
+    parts, search = contents(), []
+    for rel, text in pages.items():
+        if rel in ("index.html", "404.html"):
+            continue
+        section = "/learn/index.html" if rel.startswith("learn/") or rel == "from-other-languages.html" else "/install.html" if rel == "install.html" \
+            else "/quick-reference.html"
+        out = page_of(text, rel, parts, {"NAV": marked(section), "FOOTER": footer})
+        (BOOK / rel).parent.mkdir(parents=True, exist_ok=True)
+        (BOOK / rel).write_text(out)
+        name = next(t for _, items in parts for _, t, a in items if a == "/" + rel)
+        search += entries(rel, re.search(r"<main>(.*?)</main>", text, re.S)[1], name)
+    (BOOK / "search.json").write_text(json.dumps(search, ensure_ascii=False, separators=(",", ":")))
     for name in ("nazm.css", "nazm.js", "social.png"):
         shutil.copy(SITE / "static" / name, BOOK / name)
-    (BOOK / "play").mkdir(exist_ok=True)
-    (BOOK / "index.html").write_text(fill((SITE / "home.html").read_text(), extra))
-    (BOOK / "play/index.html").write_text(fill((SITE / "play.html").read_text(), extra))
+    (BOOK / "index.html").write_text(fill((SITE / "home.html").read_text(), {"NAV": nav, **extra}))
+    (BOOK / "play/index.html").write_text(fill((SITE / "play.html").read_text(), {"NAV": marked("/play/"), **extra}))
+    (BOOK / "404.html").write_text(fill((SITE / "404.html").read_text(), {"NAV": nav, **extra}))
     shutil.copy(SITE / "static/play/worker.js", BOOK / "play/worker.js")
     shutil.copy(HERE / "bin/nazm-play.wasm", BOOK / "play/nazm-play.wasm")
-    icon = next(BOOK.glob("favicon-*.svg"), None)
-    if icon:
-        shutil.copy(icon, BOOK / "favicon.svg")
     urls = []
     for page in sorted(BOOK.rglob("*.html")):
         rel = page.relative_to(BOOK).as_posix()
-        if rel in ("404.html", "toc.html"):
+        if rel == "404.html":
             continue
         url = f"{ORIGIN}/" + ("" if rel == "index.html" else rel.removesuffix("index.html") if rel == "play/index.html" else rel)
         urls.append(url)
@@ -146,10 +227,8 @@ def after():
                 f'<script type="application/ld+json">{facts(rel, url, title, about_text)}</script>')
         text = text[: old.start()] + head + text[old.end():]
         page.write_text(text)
-    # mdBook's contents button is a <label>, which may not carry the state its script sets on it.
     for page in BOOK.rglob("*.html"):
-        text = page.read_text().replace('<label id="mdbook-sidebar-toggle"', '<label id="mdbook-sidebar-toggle" role="button" tabindex="0"')
-        page.write_text(to_files(text))
+        page.write_text(to_files(page.read_text()))
     (BOOK / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     (BOOK / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n")

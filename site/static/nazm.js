@@ -108,34 +108,88 @@
     return { set(c, i = '') { text.value = c; if (input) input.value = i; paint(); result.hidden = true; }, run: () => go('run') };
   };
 
-  // Every Nazm block of a book page: coloured, and runnable when it is a whole program of one file.
+  // A bar of buttons under a code block that is only shown.
+  const barred = pre => {
+    let host = pre.parentElement;
+    if (!host.classList.contains('code')) { host = el('div', 'code'); pre.replaceWith(host); host.append(pre, el('div', 'nz-bar')); }
+    return host.lastElementChild;
+  };
+  const button = (text, act, cls = '') => { const b = el('button', cls, text); b.type = 'button'; b.onclick = act; return b; };
+
+  // Every code block of a page: Nazm is coloured, and runnable when it is a whole program of one file.
   const pages = () => {
-    for (const block of document.querySelectorAll('pre > code.nazm')) {
+    for (const block of document.querySelectorAll('.doc pre > code.nazm')) {
       const code = block.textContent.replace(/\n$/, ''), pre = block.parentElement;
       const whole = /\bfn main\b/.test(code) && !/^\s*use "(?!@std\/)/m.test(code) && !/extern "C"/.test(code);
       block.innerHTML = colour(code);
       if (!whole) continue;
       let after = pre.nextElementSibling, stdin = '';
       if (after && after.querySelector(':scope > code.input')) stdin = after.textContent;
-      const box = () => { const host = el('div'); pre.replaceWith(host); return mount(host, code, { stdin }); };
-      if (document.querySelector('main') && location.pathname.startsWith('/learn/')) { box(); continue; }
-      const b = el('button', 'nz-run nz-small', 'Run'); b.type = 'button'; b.onclick = () => box().run();
-      pre.classList.add('nz-static'); pre.append(b);
+      const box = () => { const host = el('div'); (pre.closest('.code') || pre).replaceWith(host); return mount(host, code, { stdin }); };
+      if (location.pathname.startsWith('/learn/')) box(); else barred(pre).append(button('Run', () => box().run(), 'nz-run'));
     }
-    for (const code of document.querySelectorAll('pre > code.output')) code.parentElement.dataset.label = 'It prints';
-    for (const code of document.querySelectorAll('pre > code.input')) code.parentElement.dataset.label = 'Its input';
+    for (const code of document.querySelectorAll('.doc pre > code.output')) code.parentElement.dataset.label = 'It prints';
+    for (const code of document.querySelectorAll('.doc pre > code.input')) code.parentElement.dataset.label = 'Its input';
+    if (navigator.clipboard) for (const code of document.querySelectorAll('.doc pre > .language-sh, .doc pre > .language-powershell, .doc pre > .language-toml, .doc pre > .language-json')) {
+      const b = button('Copy', async () => { await navigator.clipboard.writeText(code.textContent.trimEnd()); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); });
+      barred(code.parentElement).append(b);
+    }
   };
 
-  // What scrolls must be reachable from the keyboard, and the book's contents button is a <label>.
+  // The contents list: opened by a button on a phone, and scrolled to this page beside the text.
+  const side = document.getElementById('side'), more = document.querySelector('.nz-more');
+  if (side) {
+    more.onclick = () => { const open = side.classList.toggle('open'); more.setAttribute('aria-expanded', open); if (open) document.getElementById('find').focus(); };
+    const here = side.querySelector('[aria-current]');
+    const scroller = document.getElementById('list');
+    if (here && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop = here.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 90;
+  }
+
+  // The search: every section of every page, fetched when the box is first used.
+  const find = document.getElementById('find');
+  if (find) {
+    const found = document.getElementById('found'), list = document.getElementById('contents');
+    let sections;
+    const look = async () => {
+      const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+      list.hidden = words.length > 0; found.textContent = '';
+      if (!words.length) return;
+      try { sections ||= fetch('/search.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(all => all.map(s => [...s, s[1].toLowerCase(), s[2].toLowerCase(), s[3].toLowerCase()])); await sections; }
+      catch { sections = undefined; found.append(el('p', '', 'The search could not be loaded. Check your connection and try again.')); return; }
+      const asked = find.value, hits = [];
+      for (const s of await sections) {
+        let score = 0;
+        for (const w of words) {
+          const one = (s[5] === w ? 40 : s[5].includes(w) ? 20 : 0) + (s[4].includes(w) ? 6 : 0) + Math.min(5, s[6].split(w).length - 1);
+          if (!one) { score = 0; break; }
+          score += one;
+        }
+        if (score) hits.push([score + (s[0].startsWith('/learn/') ? 8 : 0), s]);
+      }
+      if (asked !== find.value) return;
+      found.textContent = '';
+      hits.sort((a, b) => b[0] - a[0]);
+      found.append(el('p', '', hits.length ? `${hits.length} found` + (hits.length > 12 ? ', the best 12:' : ':') : 'Nothing found. Try one shorter word.'));
+      const ul = el('ul');
+      for (const [, s] of hits.slice(0, 12)) {
+        const at = Math.max(0, s[6].indexOf(words[0]) - 30), a = el('a'), li = el('li');
+        a.href = s[0]; a.append(el('b', '', s[2]), el('span', '', s[2] === s[1] ? s[3].slice(at, at + 90) : `${s[1]}: ${s[3].slice(at, at + 80)}`)); li.append(a); ul.append(li);
+      }
+      found.append(ul);
+    };
+    find.oninput = look;
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); if (!side.classList.contains('open')) more.click(); find.focus(); }
+      if (e.key === 'Escape' && e.target === find) { find.value = ''; look(); }
+    });
+  }
+
+  // What scrolls must be reachable from the keyboard.
   const keyboard = () => {
-    for (const e of document.querySelectorAll('pre, pre > code, .table-wrapper, .nz-out')) {
+    for (const e of document.querySelectorAll('pre, .table-wrapper, .wide, .nz-out, .list')) {
       if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) e.tabIndex = 0;
     }
   };
-  const contents = document.getElementById('mdbook-sidebar-toggle');
-  if (contents) contents.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); contents.click(); }
-  });
   addEventListener('load', keyboard); addEventListener('resize', keyboard);
 
   window.Nazm = { mount, colour };
