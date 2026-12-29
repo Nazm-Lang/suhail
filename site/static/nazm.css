@@ -1,0 +1,42 @@
+/* nazm.dev: shared by the home page, the playground and the book. Colours are provisional. */
+:root { --nz-ink:#14213d; --nz-dim:#53607a; --nz-line:#d5dbe6; --nz-soft:#f3f6fb; --nz-blue:#1d4ed8; --nz-gold:#f5b82e;
+  --nz-code:#101a33; --nz-text:#e8edf8; --nz-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.nz-nav { display:flex; flex-wrap:wrap; align-items:center; gap:4px 22px; padding:12px 20px; font:500 16px/1.4 system-ui,sans-serif; background:var(--nz-ink); }
+.nz-nav a, .nz-nav a:visited { color:#e8edf8; text-decoration:none; padding:4px 0; }
+.nz-nav a:hover { text-decoration:underline; }
+.nz-nav .nz-brand { font-weight:700; font-size:19px; margin-right:auto; }
+.nz-brand span { color:var(--nz-gold); margin-left:4px; }
+.nz-nav a:focus-visible, .nz-box button:focus-visible, .nz-box a:focus-visible, .nz-run:focus-visible { outline:3px solid var(--nz-gold); outline-offset:2px; }
+
+.nz-box { background:var(--nz-code); color:var(--nz-text); border-radius:8px; overflow:hidden; margin:16px 0; font-size:15px; }
+.nz-pad { position:relative; overflow-x:auto; display:grid; }
+.nz-pad > * { grid-area:1/1; margin:0; padding:16px 18px; border:0; box-sizing:border-box; min-width:100%; font:15px/1.6 var(--nz-mono); white-space:pre; tab-size:4; letter-spacing:0; }
+.nz-view { pointer-events:none; background:none; color:inherit; width:max-content; }
+.nz-text { resize:none; overflow:hidden; background:transparent; color:transparent; caret-color:var(--nz-gold); outline:0; width:100%; }
+.nz-text::selection { background:#46609c88; }
+.nz-pad:focus-within { box-shadow:inset 3px 0 0 var(--nz-gold); }
+.nz-box i, code.nazm i { font-style:normal; }
+.nz-box .k { color:#8ab4ff; } .nz-box .s { color:#a8dba0; } .nz-box .c { color:#9aa8c4; } .nz-box .n { color:#f7c56b; } .nz-box .t { color:#7fd6d6; } .nz-box .f { color:#fff; }
+code.nazm .k { color:#1d4ed8; } code.nazm .s { color:#1a6e2e; } code.nazm .c { color:#5c677d; } code.nazm .n { color:#96500a; } code.nazm .t { color:#0b6b75; }
+.navy code.nazm .k, .coal code.nazm .k, .ayu code.nazm .k { color:#8ab4ff; } .navy code.nazm .s, .coal code.nazm .s, .ayu code.nazm .s { color:#a8dba0; }
+.navy code.nazm .c, .coal code.nazm .c, .ayu code.nazm .c { color:#9aa8c4; } .navy code.nazm .n, .coal code.nazm .n, .ayu code.nazm .n { color:#f7c56b; } .navy code.nazm .t, .coal code.nazm .t, .ayu code.nazm .t { color:#7fd6d6; }
+.nz-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 12px; border-top:1px solid #2a385c; font:500 15px/1.4 system-ui,sans-serif; }
+.nz-bar button, .nz-bar a, .nz-bar a:visited { font:inherit; color:var(--nz-text); background:transparent; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; text-decoration:none; min-height:36px; box-sizing:border-box; }
+.nz-bar button:hover, .nz-bar a:hover { background:#22305a; }
+.nz-bar .nz-run, .nz-run { background:var(--nz-gold); color:#14213d; font-weight:700; min-width:72px; }
+.nz-bar .nz-run:hover, .nz-run:hover { background:#ffcb52; }
+.nz-out { margin:0; padding:14px 18px; background:#0a1226; color:var(--nz-text); border-top:1px solid #2a385c; font:14px/1.55 var(--nz-mono); white-space:pre-wrap; overflow-wrap:anywhere; max-height:340px; overflow-y:auto; }
+.nz-out .bad { color:#ffb4a6; } .nz-wait { color:#b4c0da; }
+.nz-in { display:block; padding:10px 18px 14px; font:14px/1.5 system-ui,sans-serif; border-top:1px solid #2a385c; color:#c5cfe6; }
+.nz-in textarea { display:block; width:100%; box-sizing:border-box; margin-top:6px; background:#0a1226; color:var(--nz-text); border:1px solid #46557f; border-radius:6px; padding:8px; font:14px/1.5 var(--nz-mono); }
+
+/* the book: mdBook lifts its page by its own bar's height; the site's bar comes first here */
+.page { margin-block-start:0 !important; } #mdbook-menu-bar-hover-placeholder { margin-bottom:calc(0px - var(--menu-bar-height)); }
+.page .nz-nav { margin:0 calc(0px - var(--page-padding)); padding-left:var(--page-padding); padding-right:var(--page-padding); }
+.menu-title { visibility:hidden; }
+.content .nz-bar a, .content .nz-bar a:visited { color:var(--nz-text); }
+.nz-static { position:relative; } .nz-small { position:absolute; right:8px; bottom:8px; border:0; border-radius:6px; font:700 14px system-ui,sans-serif; padding:7px 10px; cursor:pointer; }
+pre[data-label]::before { content:attr(data-label); display:block; font:600 14px/1.4 system-ui,sans-serif; opacity:.75; padding:2px 4px 4px; }
+.content details { margin:16px 0; } .content summary { cursor:pointer; font-weight:600; padding:6px 0; }
+.content table { margin-left:0; }
+@media (max-width:600px) { .nz-nav { gap:2px 16px; padding:10px 15px; } .nz-nav .nz-brand { flex-basis:100%; } }

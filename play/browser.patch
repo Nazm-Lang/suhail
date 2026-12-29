@@ -1,0 +1,121 @@
+diff --git a/crates/nazm-core/src/eval/host.rs b/crates/nazm-core/src/eval/host.rs
+index 2b28d94..f75ce16 100644
+--- a/crates/nazm-core/src/eval/host.rs
++++ b/crates/nazm-core/src/eval/host.rs
+@@ -106,6 +106,17 @@ fn windows_errno(code: i32) -> i64 {
+ /// The key a handle's object is filed under in the table: its descriptor on POSIX; on Windows the
+ /// low 32 bits of its handle or socket, which the system keeps distinct while it is open and never
+ /// makes 0, 1 or 2 (standard input's, output's and errors' keys).
++// The browser build has no processes or handles to key.
++#[cfg(target_family = "wasm")]
++pub(super) fn key<T>(_: &T) -> i64 {
++    0
++}
++
++#[cfg(target_family = "wasm")]
++pub(super) fn socket_key<T>(_: &T) -> i64 {
++    0
++}
++
+ #[cfg(unix)]
+ pub(super) fn key(o: &impl std::os::fd::AsRawFd) -> i64 {
+     i64::from(o.as_raw_fd())
+diff --git a/crates/nazm-core/src/eval/mod.rs b/crates/nazm-core/src/eval/mod.rs
+index 9d71e98..4920a16 100644
+--- a/crates/nazm-core/src/eval/mod.rs
++++ b/crates/nazm-core/src/eval/mod.rs
+@@ -24,7 +24,10 @@ use nazm_diag::{codes, Diagnostic};
+ use cir::{Block, ExprKind, Stmt};
+ use nazm_sema::numeric::{self, NumError, NumVal};
+ 
++#[cfg(not(target_family = "wasm"))]
+ use std::thread::JoinHandle;
++#[cfg(target_family = "wasm")]
++use task::JoinHandle;
+ 
+ use nazm_sema::enums::EnumId;
+ use nazm_sema::intrinsic::Intrinsic;
+@@ -195,6 +198,13 @@ pub fn on_interpreter_stack<T: Send>(
+     max_depth: usize,
+     f: impl FnOnce() -> T + Send,
+ ) -> std::io::Result<T> {
++    // The browser build has one thread, whose stack the linker sized.
++    #[cfg(target_family = "wasm")]
++    {
++        let _ = max_depth;
++        return Ok(f());
++    }
++    #[cfg(not(target_family = "wasm"))]
+     std::thread::scope(|scope| {
+         let size = stack_for(max_depth);
+         Ok(std::thread::Builder::new()
+diff --git a/crates/nazm-core/src/eval/process.rs b/crates/nazm-core/src/eval/process.rs
+index a7455b7..991d245 100644
+--- a/crates/nazm-core/src/eval/process.rs
++++ b/crates/nazm-core/src/eval/process.rs
+@@ -629,3 +629,12 @@ fn wait(c: &Child) -> i64 {
+         Err(e) => status(&e),
+     }
+ }
++
++// The browser build starts no process.
++#[cfg(target_family = "wasm")]
++fn new_group(_: &mut std::process::Command) {}
++
++#[cfg(target_family = "wasm")]
++fn kill_group(_: i64, _: i64) -> i64 {
++    -super::host::ENOSYS
++}
+diff --git a/crates/nazm-core/src/eval/task.rs b/crates/nazm-core/src/eval/task.rs
+index e5179a9..94ca5f8 100644
+--- a/crates/nazm-core/src/eval/task.rs
++++ b/crates/nazm-core/src/eval/task.rs
+@@ -4,6 +4,21 @@ use super::counters::{SCHED_JOINED, SCHED_SPAWNED};
+ use super::value::Value;
+ use super::*;
+ 
++/// The browser build has one thread, so a task runs where it is spawned, to its end: one of the
++/// orders the specification allows. A task that waits for one spawned later cannot finish here,
++/// and the standard library stops the module when it blocks.
++#[cfg(target_family = "wasm")]
++#[derive(Debug)]
++pub(super) struct JoinHandle<T>(T);
++
++#[cfg(target_family = "wasm")]
++impl<T> JoinHandle<T> {
++    #[allow(clippy::unnecessary_wraps)]
++    pub(super) fn join(self) -> std::thread::Result<T> {
++        Ok(self.0)
++    }
++}
++
+ impl Interpreter {
+     /// Start one task and hand back the handle its scope will join.
+     ///
+@@ -34,6 +49,26 @@ impl Interpreter {
+         let iterations_left = self.iterations_left;
+         let task_name = name.clone();
+ 
++        #[cfg(target_family = "wasm")]
++        {
++            let _ = (task_name, max_depth);
++            let mut task = Self {
++                core: Arc::clone(&core),
++                cells,
++                pending: Vec::new(),
++                depth: self.depth,
++                max_depth,
++                iterations_left,
++                calls: 0,
++                args: Vec::new(),
++            };
++            let Some(f) = core.function(callee) else {
++                return Err(fail(codes::UNDEFINED_FUNCTION, span, "this task's function is not in the program"));
++            };
++            SCHED_SPAWNED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++            return Ok(JoinHandle(task.call_body(f, frame(f, args)).map(|_| ())));
++        }
++        #[cfg(not(target_family = "wasm"))]
+         std::thread::Builder::new()
+             .name(name.clone())
+             // The same reservation the main evaluation thread gets, for the same reason:

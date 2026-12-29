@@ -1,0 +1,11 @@
+// Count the words, then print the most common.
+fn main() {
+    let text = "the cat saw the dog and the dog ran"
+    let counts: Map[Str, Int] = { }
+    for word in text.split(" ") {
+        counts[word] += 1
+    }
+    for e in counts.top(2) {
+        println(f"{e.0}: {e.1}")
+    }
+}

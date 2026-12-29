@@ -1,0 +1,18 @@
+fn add_up(from: Int, to: Int, results: Chan[Int]) {
+    let mut sum = 0
+    for i in from..to { sum += i }
+    results.send_of(sum)
+}
+
+fn main(tasks: SpawnCap) {
+    let results = chan_new_of[Int](2)
+    // The scope ends only when both tasks have finished.
+    scope {
+        spawn add_up(0, 500, results)
+        spawn add_up(500, 1001, results)
+    }
+    let sums: List[Int] = []
+    results.recv_of(sums)
+    results.recv_of(sums)
+    println(sums[0] + sums[1])
+}

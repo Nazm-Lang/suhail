@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nazm playground</title>
+<meta name="description" content="Write and run Nazm in your browser. Nothing to install, and your code is not sent anywhere.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/nazm.css">
+<style>
+*{box-sizing:border-box} body{margin:0;font:17px/1.6 system-ui,sans-serif;color:var(--nz-ink)} main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:30px;margin:0 0 4px} a{color:var(--nz-blue)} .pick{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:18px} .pick select{font:inherit;padding:8px 10px;border:1px solid #8a96ad;border-radius:6px;background:#fff;color:inherit}
+.small{font-size:15px;color:var(--nz-dim)} #pad .nz-pad{min-height:260px}
+</style>
+</head>
+<body>
+{{NAV}}
+<main>
+<h1>Playground</h1>
+<p>Write Nazm and run it. New here? <a href="/learn/index.html">Start with lesson 1</a>.</p>
+<label class="pick">Example <select id="pick">{{OPTIONS}}</select></label>
+<div id="pad"></div>
+<noscript><p>The playground needs JavaScript.</p></noscript>
+<p class="small">Everything runs in your browser with Nazm {{VERSION}}'s own checker and interpreter, and your code is not sent anywhere. An installed Nazm compiles your program, so it is much faster, and it can also read files, use the network and run tasks on several cores.</p>
+</main>
+<script src="/nazm.js"></script>
+<script>
+const EXAMPLES = {{EXAMPLES}};
+const at = () => { const h = new URLSearchParams(location.hash.slice(1)); return h.has('code') ? [h.get('code'), h.get('stdin') || ''] : null; };
+const [code, stdin] = at() || [EXAMPLES[0].code, ''];
+const box = Nazm.mount(document.getElementById('pad'), code, {full: true, stdin});
+document.getElementById('pick').onchange = e => { history.replaceState(null, '', '/play/'); box.set(EXAMPLES[e.target.value].code); };
+addEventListener('hashchange', () => { const h = at(); if (h) box.set(...h); });
+</script>
+</body>
+</html>

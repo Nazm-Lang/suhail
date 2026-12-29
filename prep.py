@@ -3,12 +3,13 @@
 
 - docs/user/X.md          -> src/X.md      (every page; docs/user/ is the published set, built whole)
 - docs/user/SUMMARY.md    -> src/SUMMARY.md (the table of contents, copied as written)
-- README.md               -> src/README.md (the book's introduction)
+- README.md               -> src/about.md (about the release; the home page is site/home.html)
 - docs/user/grammar.ebnf  -> src/grammar.md (wrapped in a code fence)
 - Links to another published page are kept (made relative to the new location); links to anything
   else in the repository (docs/internal/, source, examples) point at it on GitHub, at the ref the
   site was built from.
-- ```nazm fences are highlighted as Rust (highlight.js has no Nazm grammar).
+- ```nazm fences become plain text of class `nazm`, which site/static/nazm.js colours and runs. (They
+  were marked as Rust, and mdBook's button then sent Nazm programs to the Rust playground.)
 
 usage: prep.py SNAPSHOT_DIR SRC_DIR GIT_REF
 """
@@ -31,7 +32,7 @@ for root, _, files in os.walk(user_dir):
         if name.endswith(".md") and rel != "SUMMARY.md":
             PUBLISHED.add(rel)
 PUBLISHED.add("grammar.md")
-PUBLISHED.add("README.md")
+PUBLISHED.add("about.md")
 
 LINK = re.compile(r"(!?)\[([^\]\n]*)\]\(([^)\s]+)\)")
 
@@ -50,7 +51,7 @@ def rewrite_link(m, origin_dir):
     if inner == "grammar.ebnf":
         inner = "grammar.md"
     if resolved == "README.md":
-        inner = "README.md"
+        inner = "about.md"
     exists = os.path.exists(os.path.join(snap, resolved))
     if inner in PUBLISHED and exists:
         here = origin_dir[len(USER) + 1:] if origin_dir.startswith(USER + "/") else ""
@@ -81,7 +82,7 @@ def convert(src_path, dst_path, origin_dir):
             if fence is None and m:
                 fence = m.group(1)
                 if m.group(2) == "nazm":
-                    line = line.replace(fence + "nazm", fence + "rust", 1)
+                    line = line.replace(fence + "nazm", fence + "text,nazm", 1)
             elif fence is not None and stripped.startswith(fence) and stripped.strip() == fence:
                 fence = None
             elif fence is None:
@@ -94,12 +95,12 @@ def convert(src_path, dst_path, origin_dir):
 
 shutil.rmtree(src, ignore_errors=True)
 for rel in sorted(PUBLISHED):
-    if rel in ("grammar.md", "README.md"):
+    if rel in ("grammar.md", "about.md"):
         continue
     convert(os.path.join(user_dir, rel), os.path.join(src, rel),
             posixpath.join(USER, posixpath.dirname(rel)).rstrip("/"))
 
-convert(os.path.join(snap, "README.md"), os.path.join(src, "README.md"), "")
+convert(os.path.join(snap, "README.md"), os.path.join(src, "about.md"), "")
 shutil.copy(os.path.join(user_dir, "SUMMARY.md"), os.path.join(src, "SUMMARY.md"))
 
 with open(os.path.join(user_dir, "grammar.ebnf"), encoding="utf-8") as f:

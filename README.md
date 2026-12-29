@@ -13,7 +13,11 @@ Everything under `docs/user/` is published, whole, with its own `SUMMARY.md` and
 | File | |
 | --- | --- |
 | `prep.py` | turns `docs/user/` and the repository's `README.md` into the book's source; links to anything not published point at GitHub |
-| `deploy.sh` | build at a ref, then rsync to the web root |
+| `site/` | the site's own pages: the home page, the playground, ten lessons, installing, coming from other languages |
+| `site.py` | joins those pages with the book: contents, theme, descriptions, `sitemap.xml` |
+| `play/` | Nazm's checker, formatter and interpreter built to WebAssembly, so every program on the site runs in the visitor's browser |
+| `check.py` | runs every program on the site's own pages with the installed `nazm` and with the browser module, and compares the output with the page |
+| `deploy.sh` | build at a ref, check, then rsync to the web root |
 
 ```sh
 cp deploy.env.example deploy.env   # REPO, HOST, WEBROOT for this machine
@@ -21,7 +25,9 @@ NO_DEPLOY=1 ./deploy.sh v0.9.0     # build only, into build/book
 ./deploy.sh v0.9.0                 # build and deploy
 ```
 
-`bin/mdbook` is the mdBook binary (not committed).
+`bin/mdbook` is the mdBook binary (not committed). The build also needs the released `nazm`, Node.js and
+rustup's `wasm32-wasip1` target; `bin/nazm-play.wasm` is built when the ref or `play/` changes. A test of a
+program on a page is a `` ```nazm `` block followed by an `` ```output `` block (`nazm,fails` for one that is refused).
 
 Contributions are not accepted yet. Licence: Apache License 2.0 with LLVM Exceptions —
 [`LICENSE`](LICENSE). The documentation the site publishes is the compiler repository's, under its

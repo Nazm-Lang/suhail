@@ -21,9 +21,18 @@ git -C "$REPO" archive "$REF" docs/user README.md | tar -x -C build/snapshot
 # go to GitHub at the commit.
 python3 prep.py build/snapshot build/src "$(git -C "$REPO" rev-parse "$REF^{commit}")"
 cp build/snapshot/docs/user/book.toml build/book.toml
-printf '\n---\n\n*Built from commit `%s`.*\n' "$SHA" >> build/src/README.md
+# The site's own pages (site/): the home page, the playground, the lessons, installing.
+python3 site.py before build/snapshot
+printf '\n---\n\n*Built from commit `%s`.*\n' "$SHA" >> build/src/about.md
 
 bin/mdbook build build
+
+# The browser module, built again when the ref or its own sources change.
+WANT="$(git -C "$REPO" rev-parse "$REF^{commit}") $(cat play/{browser.patch,main.rs,Cargo.toml} | shasum -a 256 | cut -c1-16)"
+[[ -f bin/nazm-play.wasm && "$(cat bin/nazm-play.from 2>/dev/null)" == "$WANT" ]] || play/build.sh "$REF"
+python3 site.py after build/snapshot
+# Nothing is deployed unless every program on the site's own pages runs and prints what the page says.
+python3 check.py
 echo "built $SHA -> build/book"
 
 if [[ -z "${NO_DEPLOY:-}" ]]; then
