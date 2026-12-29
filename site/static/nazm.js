@@ -186,7 +186,7 @@
 
   // What scrolls must be reachable from the keyboard.
   const keyboard = () => {
-    for (const e of document.querySelectorAll('pre, .table-wrapper, .wide, .nz-out, .list')) {
+    for (const e of document.querySelectorAll('pre, .table-wrapper, .wide, .nz-out, .list, .onpage')) {
       if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) e.tabIndex = 0;
     }
   };

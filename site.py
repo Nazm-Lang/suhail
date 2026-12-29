@@ -154,8 +154,10 @@ def page_of(text, rel, parts, shared):
     at = [a for _, a in order].index(here)
     turn = (f'<a class="btn" href="{order[at - 1][1]}">Back: {html.escape(order[at - 1][0])}</a>' if at else "") + (
         f'<a class="btn main" href="{order[at + 1][1]}">Next: {html.escape(order[at + 1][0])}</a>' if at + 1 < len(order) else "")
+    own = re.search(r'<ul class="here">.*?</ul>', side(parts, here, main), re.S)
+    onpage = f'<nav class="onpage" aria-label="On this page"><h2>On this page</h2>{own[0].replace(chr(32) + 'class="here"', "")}</nav>' if own else ""
     out = (SITE / "page.html").read_text()
-    for k, v in {"TITLE": title, "CONTENTS": side(parts, here, main), "TURN": turn, **shared, "MAIN": main}.items():
+    for k, v in {"TITLE": title, "CONTENTS": side(parts, here, main), "TURN": turn, "ONPAGE": onpage, **shared, "MAIN": main}.items():
         out = out.replace("{{" + k + "}}", v, 1)
     return out
 
