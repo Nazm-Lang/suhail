@@ -80,6 +80,8 @@ footer { background:var(--nz-ink); color:#dfe6f5; } footer div { max-width:1160p
 .doc .nz-box pre { margin:0; border-radius:0; background:none; } .doc .nz-box pre.nz-view { padding:16px 18px; } .doc .nz-box pre.nz-out { background:#0a1226; } .doc pre code { font:inherit; display:block; width:max-content; min-width:100%; }
 .doc pre[data-label] { background:var(--nz-soft); color:var(--nz-ink); padding-top:10px; } .doc pre[data-label]::before { content:attr(data-label); display:block; font:600 15px/1.5 system-ui,sans-serif; color:var(--nz-dim); }
 .code { position:relative; } .code pre { margin:0; } .code { margin:12px 0; background:var(--nz-code); border-radius:8px; overflow:hidden; } .code .nz-bar { padding:6px 12px; }
+.bars { margin:20px 0 26px; } .bars h4 { margin:18px 0 4px; font-size:17px; } .doc .bars p { display:flex; align-items:center; gap:8px; max-width:none; margin:0 0 2px; font-size:15px; }
+.bars span { flex:0 0 8.2em; color:var(--nz-dim); } .bars i { flex:0 0 auto; height:16px; min-width:2px; width:calc((min(100%, 640px) - 8.2em - 5.5em) * var(--v)); border-radius:0 4px 4px 0; background:#8a96ad; } .bars .nz i { background:var(--nz-blue); } .bars b { font-weight:600; }
 .turn { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:52px; padding-top:28px; border-top:1px solid var(--nz-line); } .turn .main { margin-left:auto; }
 .lost { max-width:1160px; margin:0 auto; padding:56px 24px 80px; }
 /* a wide screen: the page's own sections move from the contents list to the right of the text */

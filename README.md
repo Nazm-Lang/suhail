@@ -13,7 +13,7 @@ Everything under `docs/user/` is published, whole, with its own `SUMMARY.md` and
 | File | |
 | --- | --- |
 | `prep.py` | turns `docs/user/` and the repository's `README.md` into the book's source; links to anything not published point at GitHub |
-| `site/` | the site's own pages (home, playground, ten lessons, installing, coming from other languages) and the design of every page: `page.html`, `nav.html`, `footer.html`, `static/nazm.css` |
+| `site/` | the site's own pages (home, playground, ten lessons, installing, coming from other languages, lower AI costs) and the design of every page: `page.html`, `nav.html`, `footer.html`, `static/nazm.css` |
 | `site.py` | takes the text of each page mdBook made and puts it in that design, with the contents list, the search, descriptions and `sitemap.xml` |
 | `play/` | Nazm's checker, formatter and interpreter built to WebAssembly, so every program on the site runs in the visitor's browser |
 | `check.py` | runs every program on the site's own pages with the installed `nazm` and with the browser module, and compares the output with the page |
