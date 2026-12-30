@@ -2,8 +2,8 @@
 """Turn a `git archive` snapshot of the Nazm repo (docs/user/ + README.md) into an mdBook src/ tree.
 
 - docs/user/X.md          -> src/X.md      (every page; docs/user/ is the published set, built whole)
-- docs/user/SUMMARY.md    -> src/SUMMARY.md (the table of contents, copied as written)
-- README.md               -> src/about.md (about the release; the home page is site/home.html)
+  except what plain.py leaves out; site/SUMMARY.md is the table of contents
+- README.md               -> src/about.md (site/about.md takes its place)
 - docs/user/grammar.ebnf  -> src/grammar.md (wrapped in a code fence)
 - Links to another published page are kept (made relative to the new location); links to anything
   else in the repository (docs/internal/, source, examples) point at it on GitHub, at the ref the
@@ -19,18 +19,24 @@ import re
 import shutil
 import sys
 
+from plain import NOT_HERE, page
+
 snap, src, ref = sys.argv[1], sys.argv[2], sys.argv[3]
 GITHUB = "https://github.com/Nazm-Lang/nazm/blob/" + ref + "/"
 USER = "docs/user"
 user_dir = os.path.join(snap, USER)
 
-# Everything under docs/user/ is published; nothing is listed here.
+# Everything under docs/user/ is published.
 PUBLISHED = set()
 for root, _, files in os.walk(user_dir):
     for name in files:
         rel = os.path.relpath(os.path.join(root, name), user_dir)
         if name.endswith(".md") and rel != "SUMMARY.md":
             PUBLISHED.add(rel)
+# But not what is for the people who build Nazm, nor the notes of earlier releases (plain.py).
+NEWEST = max((p for p in PUBLISHED if re.fullmatch(r"releases/\d+\.\d+\.\d+\.md", p)),
+             key=lambda p: tuple(map(int, p[9:-3].split("."))))
+PUBLISHED -= NOT_HERE | {p for p in PUBLISHED if p.startswith("releases/") and p != NEWEST}
 PUBLISHED.add("grammar.md")
 PUBLISHED.add("about.md")
 
@@ -90,7 +96,7 @@ def convert(src_path, dst_path, origin_dir):
             out.append(line)
     os.makedirs(os.path.dirname(dst_path), exist_ok=True)
     with open(dst_path, "w", encoding="utf-8") as f:
-        f.writelines(out)
+        f.write(page(os.path.relpath(dst_path, src), "".join(out)))
 
 
 shutil.rmtree(src, ignore_errors=True)
@@ -101,10 +107,12 @@ for rel in sorted(PUBLISHED):
             posixpath.join(USER, posixpath.dirname(rel)).rstrip("/"))
 
 convert(os.path.join(snap, "README.md"), os.path.join(src, "about.md"), "")
-shutil.copy(os.path.join(user_dir, "SUMMARY.md"), os.path.join(src, "SUMMARY.md"))
 
 with open(os.path.join(user_dir, "grammar.ebnf"), encoding="utf-8") as f:
     grammar = f.read()
 with open(os.path.join(src, "grammar.md"), "w", encoding="utf-8") as f:
-    f.write("# Grammar\n\nThe Nazm grammar in EBNF, as committed in `docs/user/grammar.ebnf`.\n\n```ebnf\n")
+    # Its long comments tell how a rule came to be; a short one says what a rule is.
+    grammar = re.sub(r"\(\*.*?\*\)\n?", lambda m: m[0] if (len(m[0]) < 80 or m[0].startswith("(* @example")) and not re.search(r"\b(?:N\d|R\d|Gate|20\d\d)", m[0]) else "", grammar, flags=re.S)
+    grammar = re.sub(r"\n{3,}", "\n\n", grammar).strip("\n")
+    f.write("# Grammar\n\nEvery form the Nazm compiler accepts, in EBNF. The [specification](spec.md) says what each one means.\n\n```ebnf\n")
     f.write(grammar.rstrip("\n") + "\n```\n")

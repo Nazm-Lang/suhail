@@ -65,12 +65,7 @@ def before():
         if rel.parts[0] == "learn" and rel.name != "index.md":
             lessons.append(f"  - [{text.splitlines()[0][2:].split('. ', 1)[1]}]({rel})")
     contents = SRC / "SUMMARY.md"
-    s = swap(contents.read_text(), "[Introduction](README.md)", f"[About Nazm {VERSION}](about.md)")
-    s = swap(s, "# Learn\n\n", "# Learn\n\n- [Install](install.md)\n- [Learn step by step](learn/index.md)\n" + "\n".join(lessons)
-             + "\n- [Coming from Python, Go or Rust](from-other-languages.md)\n- [Lower AI costs](token-cost.md)\n")
-    contents.write_text(s)
-    about = SRC / "about.md"
-    about.write_text("".join(l for l in about.read_text().splitlines(True) if not re.match(r"> [\u0600-\u06ff]", l)))
+    contents.write_text(swap(contents.read_text(), "{{LESSONS}}", "\n".join(lessons)))
 
 
 def describe(page):
