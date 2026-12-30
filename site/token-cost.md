@@ -28,7 +28,7 @@ So Nazm keeps words you can read, and works on the waste.
 
 ### An error says what to write
 
-Here an assistant writes a loop the way JavaScript or C does. Press Run:
+Here an assistant writes a loop the way JavaScript or C does:
 
 ```nazm,fails
 fn main() {

@@ -101,6 +101,7 @@
         const status = await job.done;
         if (mode === 'fmt' && status === 0) { if (formatted) { text.value = formatted; paint(); } result.textContent = 'Formatted.'; }
         else if (!any) result.textContent = status ? `Ended with status ${status}.` : 'Finished. The program printed nothing.';
+        if (/error\[N0(407|392)\]/.test(result.textContent)) result.append(el('span', 'nz-here', '\nA web browser has no files or devices for this program. Run it on your own computer.\n'));
       } catch (e) { result.textContent = `Nazm could not be loaded (${e.message}). Check your connection and try again.`; }
       job = undefined; run.textContent = 'Run'; result.className = 'nz-out';
     };

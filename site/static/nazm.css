@@ -22,7 +22,7 @@
 .nz-bar .nz-run, .nz-run { background:var(--nz-gold); color:#14213d; font-weight:700; min-width:72px; }
 .nz-bar .nz-run:hover, .nz-run:hover { background:#ffcb52; }
 .nz-out { margin:0; padding:14px 18px; background:#0a1226; color:var(--nz-text); border-top:1px solid #2a385c; font:14px/1.55 var(--nz-mono); white-space:pre-wrap; overflow-wrap:anywhere; max-height:340px; overflow-y:auto; }
-.nz-out .bad { color:#ffb4a6; } .nz-wait { color:#b4c0da; }
+.nz-out .nz-here { color:#ffd37a; } .nz-out .bad { color:#ffb4a6; } .nz-wait { color:#b4c0da; }
 .nz-in { display:block; padding:10px 18px 14px; font:14px/1.5 system-ui,sans-serif; border-top:1px solid #2a385c; color:#c5cfe6; }
 .nz-in textarea { display:block; width:100%; box-sizing:border-box; margin-top:6px; background:#0a1226; color:var(--nz-text); border:1px solid #46557f; border-radius:6px; padding:8px; font:14px/1.5 var(--nz-mono); }
 
@@ -75,6 +75,7 @@ footer { background:var(--nz-ink); color:#dfe6f5; } footer div { max-width:1160p
 .doc p, .doc li { max-width:72ch; } .doc li { margin:4px 0; } .doc li > p { margin:0 0 8px; } .doc hr { border:0; border-top:1px solid var(--nz-line); margin:32px 0; }
 .doc :not(pre) > code { font:.9em var(--nz-mono); background:var(--nz-soft); border-radius:4px; padding:2px 5px; } .doc a > code { color:inherit; }
 .doc td:not(:first-child) { min-width:9ch; } .doc thead th:empty { padding:0; } .doc img { max-width:100%; }
+.doc .nz-meant { margin:18px 0 8px; padding:10px 16px; background:var(--nz-soft); border-left:4px solid var(--nz-gold); border-radius:0 8px 8px 0; }
 .doc blockquote { margin:18px 0; padding:14px 18px 1px; background:var(--nz-soft); border-radius:8px; }
 .doc details { margin:16px 0; border-top:1px solid var(--nz-line); border-bottom:1px solid var(--nz-line); } .doc summary { cursor:pointer; font-weight:700; padding:12px 0; }
 .doc .nz-box pre { margin:0; border-radius:0; background:none; } .doc .nz-box pre.nz-view { padding:16px 18px; } .doc .nz-box pre.nz-out { background:#0a1226; } .doc pre code { font:inherit; display:block; width:max-content; min-width:100%; }
