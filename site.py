@@ -31,6 +31,11 @@ KNOWN = {"0.13.0": "> **In 0.13.0:** if `nazm run` seems to do nothing, press En
 ON_PURPOSE = '<p class="nz-meant">This program has a mistake on purpose. Press Run to see how Nazm explains it.</p>\n\n'
 
 
+# Addresses the site once had, and where a reader who kept one is sent.
+MOVED = {"background.html": "about.html", "roadmap.html": "limitations.html", "migration-gate-2.html": f"releases/{VERSION}.html"}
+MOVED |= {f"releases/{p.stem}.html": f"releases/{VERSION}.html" for p in (snapshot / "docs/user/releases").glob("*.md") if p.stem != VERSION}
+
+
 def fill(text, extra=()):
     for k, v in {"VERSION": VERSION, "DOWNLOAD": DOWNLOAD, "KNOWN": KNOWN.get(VERSION, ""), **dict(extra)}.items():
         text = text.replace("{{" + k + "}}", v)
@@ -243,6 +248,12 @@ def after():
         page.write_text(to_files(page.read_text()))
     (BOOK / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+    for old, new in MOVED.items():
+        (BOOK / old).write_text(f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>This page has moved - Nazm</title>
+<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/{new}"><link rel="canonical" href="{ORIGIN}/{new}"></head>
+<body><p>This page has moved to <a href="/{new}">{ORIGIN}/{new}</a>.</p></body></html>
+''')
     (BOOK / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n")
     lessons = [(p.stem, p.read_text().splitlines()[0][2:]) for p in sorted((SITE / "learn").glob("[0-9]*.md"))]
     (BOOK / "llms.txt").write_text(f"# Nazm\n\n> Nazm is a programming language: checked before it runs, compiled to native code. Version {VERSION}, a preview.\n\n"
