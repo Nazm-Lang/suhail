@@ -28,7 +28,8 @@ NO_DEPLOY=1 ./deploy.sh v0.9.0     # build only, into build/book
 
 `bin/mdbook` is the mdBook binary (not committed). The build also needs the released `nazm`, Node.js and
 rustup's `wasm32-wasip1` target; `bin/nazm-play.wasm` is built when the ref or `play/` changes. A test of a
-program on a page is a `` ```nazm `` block followed by an `` ```output `` block (`nazm,fails` for one that is refused).
+program on a page is a `` ```nazm `` block followed by an `` ```output `` block (`nazm,fails` for one that is refused:
+the page then says above it that the mistake is on purpose).
 
 Contributions are not accepted yet. Licence: Apache License 2.0 with LLVM Exceptions —
 [`LICENSE`](LICENSE). The documentation the site publishes is the compiler repository's, under its

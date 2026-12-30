@@ -27,6 +27,10 @@ KNOWN = {"0.13.0": "> **In 0.13.0:** if `nazm run` seems to do nothing, press En
                    "> in 0.13.0 and will be fixed in the next release. `nazm run --interpret hello.nz` does not have it.\n\n"}
 
 
+# Above every program that is wrong on purpose, so that nobody takes its error for a fault of the page.
+ON_PURPOSE = '<p class="nz-meant">This program has a mistake on purpose. Press Run to see how Nazm explains it.</p>\n\n'
+
+
 def fill(text, extra=()):
     for k, v in {"VERSION": VERSION, "DOWNLOAD": DOWNLOAD, "KNOWN": KNOWN.get(VERSION, ""), **dict(extra)}.items():
         text = text.replace("{{" + k + "}}", v)
@@ -39,11 +43,22 @@ def swap(text, old, new):
     return text.replace(old, new)
 
 
+def mark():
+    """The programs of the repository's pages that the page itself checks with `nazm check FILE  # fails`."""
+    for page in SRC.rglob("*.md"):
+        text = page.read_text()
+        for name in re.findall(r"^\$ nazm check (\S+)  # fails$", text, re.M):
+            fence = f"<!-- file: {name} -->\n```text,nazm\n"
+            text = swap(text, fence, ON_PURPOSE + fence)
+        page.write_text(text)
+
+
 def before():
+    mark()
     lessons = []
     for page in sorted(SITE.rglob("*.md")):
         rel = page.relative_to(SITE)
-        text = fill(page.read_text()).replace("```nazm,fails", "```nazm").replace("```nazm", "```text,nazm")
+        text = fill(page.read_text()).replace("```nazm,fails", ON_PURPOSE + "```nazm").replace("```nazm", "```text,nazm")
         text = text.replace("```output", "```text,output").replace("```input", "```text,input")
         (SRC / rel).parent.mkdir(parents=True, exist_ok=True)
         (SRC / rel).write_text(text)
