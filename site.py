@@ -24,7 +24,9 @@ EXAMPLES = [("hello", "Hello"), ("words", "Count words"), ("shapes", "Shapes"), 
 ORIGIN = "https://nazm.dev"
 # What a new user of one release would trip over, on the install page until a release mends it.
 KNOWN = {"0.13.0": "> **In 0.13.0:** if `nazm run` seems to do nothing, press Enter and the output appears. This is a bug\n"
-                   "> in 0.13.0 and will be fixed in the next release. `nazm run --interpret hello.nz` does not have it.\n\n"}
+                   "> in 0.13.0 and will be fixed in the next release. `nazm run --interpret hello.nz` does not have it.\n\n",
+         "0.13.1": "> **On Windows in 0.13.1:** write file paths with `/`, for example `nazm run src/main.nz`. With `\\`, Nazm may\n"
+                   "> not find the other files of your program. This is a bug in 0.13.1 and will be fixed in the next release.\n\n"}
 
 
 # Above every program that is wrong on purpose, so that nobody takes its error for a fault of the page.
