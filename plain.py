@@ -74,7 +74,7 @@ EDITS = (
     ("up to that milestone", "before that"),
     ("*Corrected:* ", ""),
     ("That is a deliberate bootstrap trade", "That was a deliberate trade"),
-    ("an ownership system the\nbootstrap does not", "an ownership system it\ndoes not"),
+    ("an ownership system the bootstrap does not", "an ownership system it does not"),
     ("That convention is not new — the conformance corpus has been compared that way since the\nfirst bootstrap script (removed in December 2026); the command makes it available to anything\nthat is not a script.", ""),
 )
 
