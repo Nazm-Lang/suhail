@@ -26,9 +26,17 @@ have them, run `xcode-select --install`.
    ```
 
 3. `nazm run --interpret hello.nz` works straight away. To compile, Nazm also needs a free set of
-   tools called llvm-mingw. [Getting started](getting-started.md#on-windows-x86_64) shows how to add it.
+   tools called llvm-mingw. Download the newest zip with `ucrt-x86_64` in its name from
+   [its release page](https://github.com/mstorsjo/llvm-mingw/releases), then unpack it and put its `bin`
+   folder on the path too. Use the name of the file you downloaded:
 
-To keep Nazm on the path, add that `bin` folder to `Path` in *Edit environment variables for your
+   ```powershell
+   Expand-Archive llvm-mingw-20261006-ucrt-x86_64.zip -DestinationPath $HOME\nazm-tools
+   $env:PATH = "$HOME\nazm-tools\llvm-mingw-20261006-ucrt-x86_64\bin;$env:PATH"
+   nazm doctor
+   ```
+
+To keep both on the path, add the two `bin` folders to `Path` in *Edit environment variables for your
 account*. The program is not signed yet, so Windows may ask you to confirm the first run.
 
 ## Linux
@@ -72,7 +80,7 @@ nazm build hello.nz -o hello    # make a program that runs on its own
 
 Every file's SHA-256 is in [SHA256SUMS]({{DOWNLOAD}}/SHA256SUMS), on the
 [release page](https://github.com/Nazm-Lang/nazm/releases/tag/v{{VERSION}}). The files are not signed
-yet. If you download the macOS archive in a browser instead of using Homebrew, macOS will hold it back;
-the [release notes](releases/{{VERSION}}.md) say what to do.
+yet. If you download the macOS archive in a browser instead of using Homebrew, macOS will hold it back. In the
+unpacked folder, run `xattr -d com.apple.quarantine bin/nazm` once.
 
 Next: [Learn Nazm step by step](learn/index.md)

@@ -23,7 +23,7 @@ python3 prep.py build/snapshot build/src "$(git -C "$REPO" rev-parse "$REF^{comm
 cp build/snapshot/docs/user/book.toml build/book.toml
 # The site's own pages (site/): the home page, the playground, the lessons, installing.
 python3 site.py before build/snapshot
-printf '\n---\n\n*Built from commit `%s`.*\n' "$SHA" >> build/src/about.md
+printf '\n<!-- built from commit %s -->\n' "$SHA" >> build/src/about.md
 
 bin/mdbook build build
 

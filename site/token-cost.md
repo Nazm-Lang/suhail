@@ -113,7 +113,7 @@ dog 2
 | Instead of reading | It can read | How |
 | --- | --- | --- |
 | the whole guide | [one page](quick-reference.md) with the everyday language | give the assistant that page |
-| a whole manual | the one section it needs | `nazm docs --index`, then `nazm docs --section spec:returns` |
+| a whole manual | the one section it needs | `nazm docs --index`, then `nazm docs --section spec:tuples` |
 | every file, to understand one function | that function, what it uses and what uses it | `nazm context`, or the [server for AI tools](mcp.md) |
 
 ### One layout for everyone
