@@ -52,7 +52,7 @@ def before():
     contents = SRC / "SUMMARY.md"
     s = swap(contents.read_text(), "[Introduction](README.md)", f"[About Nazm {VERSION}](about.md)")
     s = swap(s, "# Learn\n\n", "# Learn\n\n- [Install](install.md)\n- [Learn step by step](learn/index.md)\n" + "\n".join(lessons)
-             + "\n- [Coming from Python, Go or Rust](from-other-languages.md)\n")
+             + "\n- [Coming from Python, Go or Rust](from-other-languages.md)\n- [Lower AI costs](token-cost.md)\n")
     contents.write_text(s)
     about = SRC / "about.md"
     about.write_text("".join(l for l in about.read_text().splitlines(True) if not re.match(r"> [\u0600-\u06ff]", l)))
@@ -192,7 +192,7 @@ def after():
     for rel, text in pages.items():
         if rel in ("index.html", "404.html"):
             continue
-        section = "/learn/index.html" if rel.startswith("learn/") or rel == "from-other-languages.html" else "/install.html" if rel == "install.html" \
+        section = "/learn/index.html" if rel.startswith("learn/") or rel in ("from-other-languages.html", "token-cost.html") else "/install.html" if rel == "install.html" \
             else "/quick-reference.html"
         out = page_of(text, rel, parts, {"NAV": marked(section), "FOOTER": footer})
         (BOOK / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -236,7 +236,7 @@ def after():
     (BOOK / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n")
     lessons = [(p.stem, p.read_text().splitlines()[0][2:]) for p in sorted((SITE / "learn").glob("[0-9]*.md"))]
     (BOOK / "llms.txt").write_text(f"# Nazm\n\n> Nazm is a programming language: checked before it runs, compiled to native code. Version {VERSION}, a preview.\n\n"
-        + "## Learn\n\n" + "".join(f"- [{t}]({ORIGIN}/learn/{n}.html)\n" for n, t in lessons)
+        + "## Learn\n\n" + "".join(f"- [{t}]({ORIGIN}/learn/{n}.html)\n" for n, t in lessons) + f"- [How Nazm lowers the cost of AI coding]({ORIGIN}/token-cost.html)\n"
         + "\n## Reference\n\n" + "".join(f"- [{t}]({ORIGIN}/{n}.html)\n" for n, t in (("install", "Install"), ("quick-reference", "Quick reference"),
           ("guide", "Language guide"), ("spec", "Specification"), ("diagnostics", "Error messages"), ("limitations", "What Nazm cannot do yet"))))
     print(f"site: {len(urls)} pages, Nazm {VERSION}")
